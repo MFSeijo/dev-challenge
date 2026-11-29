@@ -22,16 +22,16 @@ project sets for itself.
 
 ### R3 — Listing
 
-- [ ] A `/posts` page exists.
-- [ ] It lists all posts returned by `GET https://jsonplaceholder.typicode.com/posts`.
-- [ ] Posts are shown as a list of card elements.
+- [x] A `/posts` page exists.
+- [x] It lists all posts returned by `GET https://jsonplaceholder.typicode.com/posts`.
+- [x] Posts are shown as a list of card elements.
 
 ### R4 — Resilient requests
 
-- [ ] Requests are made with SWR.
-- [ ] A request is re-executed automatically when the connection comes back after
+- [x] Requests are made with SWR.
+- [x] A request is re-executed automatically when the connection comes back after
       being lost.
-- [ ] A request is re-executed automatically after an error.
+- [x] A request is re-executed automatically after an error.
 
 ### R5 — Search by user
 
@@ -55,6 +55,7 @@ project sets for itself.
 ### Q1 — Every state has a screen
 
 - [ ] Loading, error, empty result and stale-while-refreshing are all handled.
+- [x] The error state has a Try again button that sends the request again.
 - [ ] Input that is not a positive whole number shows a message and makes no request.
 
 ### Q2 — Types
@@ -91,12 +92,12 @@ Filled in as each pull request merges.
 | --- | --- | --- |
 | R1 | Done | `package.json`, `tsconfig.json`, `assumptions.md`, public repo `MFSeijo/dev-challenge` |
 | R2 | In progress | Production deployment of `7e94b9f`; PR preview checked on the spec PR |
-| R3 | Pending | |
-| R4 | Pending | |
+| R3 | Done | `app/posts/page.tsx`, `app/posts/posts-view.tsx`, `hooks/use-posts.ts`, `components/post-list.tsx`, `components/post-card.tsx` |
+| R4 | Done | `hooks/use-posts.ts` calls `useSWR`; `app/swr-provider.tsx` sets `revalidateOnReconnect`, `shouldRetryOnError`, `errorRetryCount` and `errorRetryInterval` |
 | R5 | Pending | |
 | R6 | Pending | |
 | R7 | Pending | |
-| Q1 | Pending | |
+| Q1 | In progress | Loading and error states with Try again in `app/posts/posts-view.tsx` |
 | Q2 | In progress | `tsconfig.json` has `strict: true` |
 | Q3 | Pending | |
 | Q4 | Pending | |
