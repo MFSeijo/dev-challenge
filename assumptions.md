@@ -18,6 +18,17 @@ challenge.
 - **`/` redirects to `/posts`.** The brief only defines `/posts`, so the root sends
   visitors there instead of showing an empty page.
 
+## Search
+
+- **An empty input shows every post.** The brief only describes filtering by
+  `userId`; clearing the input goes back to the full list from `/posts`.
+
+## Connection
+
+- **An offline notice (Q5) is added even though the brief does not ask for it.** The
+  users are often on unstable connections, and the notice tells them why nothing loads
+  and that the posts will refresh on their own when the connection returns.
+
 ## Deployment
 
 - **`main` is the production branch.** Pull requests against `main` get a Vercel
