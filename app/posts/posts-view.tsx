@@ -1,37 +1,42 @@
 "use client";
 
-import { PostList } from "@/components/post-list";
+import { useState } from "react";
+import { PostResults } from "@/components/post-results";
+import { UserIdField } from "@/components/user-id-field";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePosts } from "@/hooks/use-posts";
+import { parseUserIdFilter } from "@/lib/user-id-filter";
+
+// Covers the gap between two taps on a phone keypad, so typing "10" makes one
+// request instead of two. See assumptions.md.
+const SEARCH_DELAY_MS = 500;
 
 // Client half of /posts: the page stays a Server Component so it can export
-// metadata, and this file composes the hook with the components.
+// metadata, and this file composes the hooks with the components.
 export function PostsView() {
-  const { data, error, isLoading, retry } = usePosts();
+  const [input, setInput] = useState("");
+  // The request key and the validation message both come from the debounced
+  // value, so they always describe the same search.
+  const filter = parseUserIdFilter(useDebouncedValue(input, SEARCH_DELAY_MS));
+  const { data, error, isLoading, isValidating, retry } = usePosts(filter);
 
-  // Data first: posts already on screen stay visible if a later refresh fails.
-  if (data) {
-    return <PostList posts={data} />;
-  }
-
-  if (error) {
-    // `isLoading` is true again while a retry (automatic or from the button)
-    // is in flight, so the button cannot fire overlapping requests.
-    // Only the message is the alert: the button label changes on every retry
-    // and would make screen readers read the whole alert again.
-    return (
-      <div className="rounded-lg border border-red-300 p-5 dark:border-red-800">
-        <p role="alert">Could not load the posts. Check your connection and try again.</p>
-        <button
-          type="button"
-          onClick={retry}
-          disabled={isLoading}
-          className="mt-3 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900"
-        >
-          {isLoading ? "Retrying…" : "Try again"}
-        </button>
+  return (
+    <>
+      <UserIdField
+        value={input}
+        invalid={filter.kind === "invalid"}
+        onChange={setInput}
+      />
+      <div className="mt-6">
+        <PostResults
+          filter={filter}
+          posts={data}
+          error={error}
+          isLoading={isLoading}
+          isValidating={isValidating}
+          onRetry={retry}
+        />
       </div>
-    );
-  }
-
-  return <p role="status">Loading posts…</p>;
+    </>
+  );
 }
