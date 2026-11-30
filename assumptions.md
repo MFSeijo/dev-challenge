@@ -125,6 +125,28 @@ challenge.
   and `/posts` is the only page. Moving it to the layout would be an abstraction for
   pages that do not exist.
 
+## Tests
+
+- **Vitest, with React Testing Library and jsdom.** Of the two unit test runners the
+  Next.js docs cover, Vitest needs the least setup: it runs TypeScript and ESM as they
+  are, and needs one config file. Jest would add `jest-environment-jsdom`, `ts-node`,
+  `@types/jest`, `@testing-library/jest-dom` and a setup file. The Next.js guide also
+  installs `@vitejs/plugin-react` and `vite-tsconfig-paths`; neither is needed, because
+  Vite 8 reads the `@/` paths from `tsconfig.json` (`resolve.tsconfigPaths`) and
+  transforms JSX on its own.
+- **Tests sit next to the code they test.** Each `name.test.ts(x)` is beside its file,
+  and TypeScript and ESLint check tests like any other code.
+- **Hook tests use real SWR, swapped through `SWRConfig`.** Each test gets a fake fetcher
+  whose requests it answers by hand, a fresh cache and no automatic retries, and moves
+  time with fake timers. Every step is then decided by the test, so nothing depends on
+  real time and CI cannot be flaky. SWR's own retry logic is SWR's to test; the app only
+  sets its options.
+- **CI runs on Node 26.** It is the current active LTS and the version used to develop
+  the app. Vitest 5 and jsdom 31 need Node 22.22, 24.15 or 26, which is why the README
+  asks for more than the Node 20.9 Next.js needs.
+- **CI does not run the build.** Vercel builds every pull request for its preview and
+  reports the result on the pull request, so building in CI as well would repeat it.
+
 ## Deployment
 
 - **`main` is the production branch.** Pull requests against `main` get a Vercel

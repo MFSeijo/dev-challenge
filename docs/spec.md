@@ -64,8 +64,8 @@ project sets for itself.
 
 ### Q3 — Tests and CI
 
-- [ ] The fetcher, the debounce hook and the main UI states have tests.
-- [ ] Lint, typecheck and tests run on every pull request.
+- [x] The fetcher, the debounce hook and the main UI states have tests.
+- [x] Lint, typecheck and tests run on every pull request.
 
 ### Q4 — Accessibility basics
 
@@ -99,6 +99,6 @@ Filled in as each pull request merges.
 | R7 | Done | `onLoadingSlow` and `isSlow` in `hooks/use-posts.ts`; slow message in `components/post-results.tsx` |
 | Q1 | Done | `components/post-results.tsx` (loading, error, empty, stale), `lib/user-id-filter.ts` |
 | Q2 | In progress | `tsconfig.json` has `strict: true` |
-| Q3 | Pending | |
+| Q3 | Done | `*.test.ts(x)` next to `lib/fetcher.ts`, `lib/user-id-filter.ts`, `hooks/`, `components/post-results.tsx`; `.github/workflows/ci.yml` |
 | Q4 | Done | Labelled input in `components/user-id-field.tsx`; `role="status"` regions always on the page in `components/post-results.tsx` and `components/offline-notice.tsx`; errors use `role="alert"` |
 | Q5 | Done | `hooks/use-online-status.ts`, `components/offline-notice.tsx` |

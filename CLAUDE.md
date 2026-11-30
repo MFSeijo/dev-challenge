@@ -22,8 +22,10 @@ and defend, not a showcase of patterns.
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Route types (`next typegen`), then TypeScript, no emit |
+| `npm test` | Vitest, once (no watch mode) |
 
-All of lint, typecheck and build must pass before a pull request is opened.
+All of lint, typecheck, test and build must pass before a pull request is opened. CI
+runs lint, typecheck and test on every pull request; Vercel builds it.
 
 ## Rules
 
@@ -47,6 +49,8 @@ hooks/        Data and behavior. The only place that calls useSWR.
 lib/          Framework-free code: the fetcher and shared types.
 docs/         The spec.
 ```
+
+Tests sit next to the file they test, as `name.test.ts` or `name.test.tsx`.
 
 Each layer has one job:
 
