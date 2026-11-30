@@ -40,7 +40,8 @@ All of lint, typecheck and build must pass before a pull request is opened.
 This is the target layout. Folders appear when the first file that needs them does.
 
 ```
-app/          Routes and layout only. Pages compose components and do not fetch.
+app/          Routes and layouts, plus their client files (the SWR provider, a page's
+              client view). Pages compose components and do not fetch.
 components/   Presentational components. They receive props and render.
 hooks/        Data and behavior. The only place that calls useSWR.
 lib/          Framework-free code: the fetcher and shared types.
