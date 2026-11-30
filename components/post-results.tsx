@@ -7,6 +7,8 @@ type PostResultsProps = {
   posts: Post[] | undefined;
   error: Error | undefined;
   isLoading: boolean;
+  // True once SWR reports the current search as slow, until it finishes.
+  isSlow: boolean;
   isValidating: boolean;
   onRetry: () => void;
 };
@@ -16,6 +18,7 @@ export function PostResults({
   posts,
   error,
   isLoading,
+  isSlow,
   isValidating,
   onRetry,
 }: PostResultsProps) {
@@ -28,7 +31,7 @@ export function PostResults({
     filter.kind === "invalid" || (posts?.length === 0 && isStale)
       ? undefined
       : posts;
-  const status = statusMessage(filter, shownPosts, error, isLoading);
+  const status = statusMessage(filter, shownPosts, error, isLoading, isSlow);
 
   return (
     <div>
@@ -68,12 +71,20 @@ function statusMessage(
   shownPosts: Post[] | undefined,
   error: Error | undefined,
   isLoading: boolean,
+  isSlow: boolean,
 ): string {
   if (filter.kind === "invalid" || error) {
     return "";
   }
 
   const userId = filter.kind === "user" ? filter.userId : undefined;
+
+  // The slow notice replaces the loading text in the same live region, so
+  // it is announced, and it goes away with the loading state.
+  if (isSlow) {
+    const subject = userId ? `Posts by user ${userId} are` : "The posts are";
+    return `${subject} taking longer than expected to load. They will show up as soon as they arrive.`;
+  }
 
   if (!shownPosts || isLoading) {
     return userId ? `Loading posts by user ${userId}…` : "Loading posts…";
