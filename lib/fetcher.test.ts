@@ -5,6 +5,7 @@ const URL = "https://jsonplaceholder.typicode.com/posts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("fetcher", () => {
@@ -36,5 +37,30 @@ describe("fetcher", () => {
     );
 
     await expect(fetcher(URL)).rejects.toThrow("Failed to fetch");
+  });
+
+  it("fails, so SWR retries it, when no full answer arrives within 20 seconds", async () => {
+    // The fake timers do not move jsdom's AbortSignal.timeout, so the test
+    // hands the fetcher a signal it can abort itself.
+    const timeout = new AbortController();
+    const timeoutSpy = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(timeout.signal);
+    // Like a real fetch: never answers, and rejects with the abort reason.
+    const neverAnswers = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal;
+          signal?.addEventListener("abort", () => reject(signal.reason));
+        }),
+    );
+    vi.stubGlobal("fetch", neverAnswers);
+
+    const request = fetcher(URL);
+    timeout.abort(new DOMException("The operation timed out.", "TimeoutError"));
+
+    expect(timeoutSpy).toHaveBeenCalledWith(20_000);
+    expect(neverAnswers).toHaveBeenCalledWith(URL, { signal: timeout.signal });
+    await expect(request).rejects.toMatchObject({ name: "TimeoutError" });
   });
 });

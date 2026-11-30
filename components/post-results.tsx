@@ -43,11 +43,7 @@ export function PostResults({
       <div className="flex flex-col gap-4">
         {error && (
           <RetryNotice
-            message={
-              shownPosts
-                ? "Could not load the latest posts. Showing the last ones that loaded."
-                : "Could not load the posts. Check your connection and try again."
-            }
+            message={errorMessage(filter, shownPosts !== undefined)}
             // `isValidating` and not `isLoading`: with posts on screen,
             // `isLoading` stays false during retries.
             retrying={isValidating}
@@ -55,13 +51,22 @@ export function PostResults({
           />
         )}
         {shownPosts && shownPosts.length > 0 && (
-          <div className={isStale ? "opacity-50" : undefined}>
+          <div className={isStale ? "opacity-75" : undefined}>
             <PostList posts={shownPosts} />
           </div>
         )}
       </div>
     </div>
   );
+}
+
+// SWR keeps retrying on its own, and while offline it waits for the
+// connection, so the message says so instead of asking the user to act.
+function errorMessage(filter: UserIdFilter, showingOlderPosts: boolean): string {
+  const subject =
+    filter.kind === "user" ? `the posts by user ${filter.userId}` : "the posts";
+  const older = showingOlderPosts ? " Showing the last posts that loaded." : "";
+  return `Could not load ${subject}.${older} The page keeps trying on its own, or you can try again now.`;
 }
 
 // Errors are announced by RetryNotice's alert, and invalid input by the
