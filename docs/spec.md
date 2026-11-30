@@ -35,13 +35,13 @@ project sets for itself.
 
 ### R5 — Search by user
 
-- [ ] An HTML input lets the user enter a `userId`.
-- [ ] Filtering uses `GET https://jsonplaceholder.typicode.com/posts?userId={value}`.
+- [x] An HTML input lets the user enter a `userId`.
+- [x] Filtering uses `GET https://jsonplaceholder.typicode.com/posts?userId={value}`.
       Posts are not filtered in memory.
 
 ### R6 — Debounce
 
-- [ ] Typing does not trigger one request per keypress. A request is made only after
+- [x] Typing does not trigger one request per keypress. A request is made only after
       the user stops typing for a short time.
 
 ### R7 — Slow connection notice (optional in the brief)
@@ -54,9 +54,9 @@ project sets for itself.
 
 ### Q1 — Every state has a screen
 
-- [ ] Loading, error, empty result and stale-while-refreshing are all handled.
+- [x] Loading, error, empty result and stale-while-refreshing are all handled.
 - [x] The error state has a Try again button that sends the request again.
-- [ ] Input that is not a positive whole number shows a message and makes no request.
+- [x] Input that is not a positive whole number shows a message and makes no request.
 
 ### Q2 — Types
 
@@ -94,11 +94,11 @@ Filled in as each pull request merges.
 | R2 | In progress | Production deployment of `7e94b9f`; PR preview checked on the spec PR |
 | R3 | Done | `app/posts/page.tsx`, `app/posts/posts-view.tsx`, `hooks/use-posts.ts`, `components/post-list.tsx`, `components/post-card.tsx` |
 | R4 | Done | `hooks/use-posts.ts` calls `useSWR`; `app/swr-provider.tsx` sets `revalidateOnReconnect`, `shouldRetryOnError`, `errorRetryCount` and `errorRetryInterval` |
-| R5 | Pending | |
-| R6 | Pending | |
+| R5 | Done | `components/user-id-field.tsx`; `hooks/use-posts.ts` builds `?userId=` with `URLSearchParams` |
+| R6 | Done | `hooks/use-debounced-value.ts`, 500 ms in `app/posts/posts-view.tsx` |
 | R7 | Pending | |
-| Q1 | In progress | Loading and error states with Try again in `app/posts/posts-view.tsx` |
+| Q1 | Done | `components/post-results.tsx` (loading, error, empty, stale), `lib/user-id-filter.ts` |
 | Q2 | In progress | `tsconfig.json` has `strict: true` |
 | Q3 | Pending | |
-| Q4 | Pending | |
+| Q4 | In progress | Labelled input in `components/user-id-field.tsx`; one `role="status"` region always on the page in `components/post-results.tsx`; errors use `role="alert"`. R7 and Q5 notices pending |
 | Q5 | Pending | |

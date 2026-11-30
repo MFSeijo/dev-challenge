@@ -43,7 +43,8 @@ challenge.
   deduplicates them, and the extra requests are a few at most. Writing custom retry
   logic to prevent it would cost more than it saves.
 - **Posts already on screen stay visible if a later refresh fails.** Replacing a working
-  list with an error would hide data the user can still read.
+  list with an error would hide data the user can still read. The list is dimmed and a
+  notice says the latest posts could not be loaded, with a Try again button.
 - **Responses are trusted to match the `Post` type.** JSONPlaceholder's response shape
   is fixed. Checking it at runtime would need a schema library that the brief does not
   ask for.
@@ -57,6 +58,37 @@ challenge.
 
 - **An empty input shows every post.** The brief only describes filtering by
   `userId`; clearing the input goes back to the full list from `/posts`.
+- **The search waits 500 ms after the last keystroke.** On a phone keypad the gap
+  between two taps is about 300–400 ms, so 500 ms lets "10" make one request instead of
+  two ("1", then "10"). On a slow connection every extra request is costly, and half a
+  second still feels immediate. What is debounced is the value that builds the SWR key,
+  not the fetch: SWR only ever sees the settled value.
+- **The validation message uses the debounced value too.** The message and the request
+  key come from the same value, so they always describe the same search. The message
+  appears when the user stops typing, not on every keystroke.
+- **Only positive whole numbers are searched.** Spaces around the number are ignored and
+  leading zeros are dropped ("007" searches user 7). Anything else shows a message and
+  makes no request: the hook passes `null` as the SWR key, which is how SWR skips a
+  request.
+- **The user ID is checked as text and never turned into a number.** A regular
+  expression accepts digits only, so a long number such as twenty 9s is still a valid
+  positive whole number and is sent exactly as typed. Passing it through `Number` would
+  turn it into `100000000000000000000`, or into `1e+22` with two more digits. A length
+  cap would need an arbitrary limit and would reject input the spec calls valid. The
+  API answers an unknown user with an empty list, and the empty state says so.
+- **Known edge, accepted: an ID with many thousands of digits cannot be searched.** The
+  URL gets too long for the API: it answered HTTP 200 with 8,000 digits and HTTP 431
+  with 16,000 (checked on 2026-11-29). That request fails like any other, is retried 3
+  times and shows the connection error. Reaching it means pasting thousands of digits,
+  and a length cap would need an arbitrary limit, so the input has no `maxLength`.
+- **Invalid input hides the list.** While a search loads, the previous list stands in
+  for results that are on their way. For invalid input nothing is on its way, and a list
+  under the error message would read as its results.
+- **While a new search loads, the previous list stays on screen, dimmed.** SWR's
+  `keepPreviousData` keeps the list from disappearing and coming back on every search.
+  A "Loading posts by user N…" notice says the list is not the new result yet, because
+  dimming alone is not announced to screen readers.
+- **A user with no posts gets an empty state.** For example "User 11 has no posts."
 
 ## Connection
 
