@@ -32,14 +32,15 @@ runs lint, typecheck and test on every pull request; Vercel builds it.
 - TypeScript strict. No `any`, no `@ts-ignore`, no non-null `!` to silence the compiler.
 - No new dependency without a one-line reason in the pull request. SWR is the only
   data library.
-- One requirement per pull request, branched from `main`. Small diffs.
+- One requirement per pull request, or several when they are closely linked, branched
+  from `main`. Small diffs.
 - Prefer deleting code to adding options. No abstractions for cases that do not exist.
 - UI copy is in English. Errors say what went wrong and what the user can do.
 - Never commit secrets. Anything prefixed `NEXT_PUBLIC_` is sent to the browser.
 
 ## Structure
 
-This is the target layout. Folders appear when the first file that needs them does.
+This is the layout of the app.
 
 ```
 app/          Routes and layouts, plus their client files (the SWR provider, a page's

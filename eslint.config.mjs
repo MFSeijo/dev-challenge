@@ -5,6 +5,14 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // CLAUDE.md forbids the non-null `!` to silence the compiler. This makes lint,
+    // and so CI, enforce it.
+    files: ["**/*.ts", "**/*.tsx", "**/*.mts"],
+    rules: {
+      "@typescript-eslint/no-non-null-assertion": "error",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
