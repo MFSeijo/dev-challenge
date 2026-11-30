@@ -1,6 +1,6 @@
 ## Requirement
 
-<!-- ID from docs/spec.md, for example R3 -->
+<!-- IDs from docs/spec.md, for example R3, and why they share a pull request if there are several -->
 
 ## What changed
 
@@ -12,5 +12,5 @@
 
 - [ ] Acceptance criteria ticked in `docs/spec.md`
 - [ ] New decisions added to `assumptions.md`
-- [ ] `npm run lint`, `npm run typecheck` and `npm run build` pass
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass
 - [ ] Reviewed with the `review-pr` skill

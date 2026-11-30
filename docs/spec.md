@@ -1,8 +1,8 @@
 # Spec
 
 Requirements taken from the challenge brief, each with acceptance criteria that can be
-checked by hand or by a test. Work is done one requirement at a time, and every pull
-request names the requirement it closes.
+checked by hand or by a test. Work is done one requirement at a time, or a few closely
+linked ones together, and every pull request names the requirements it closes.
 
 IDs starting with `R` come from the brief. IDs starting with `Q` are quality bars this
 project sets for itself.
@@ -17,8 +17,8 @@ project sets for itself.
 
 ### R2 — Deployment
 
-- [ ] Every push to `main` deploys the app to Vercel automatically.
-- [ ] (Optional in the brief) Every pull request against `main` gets its own deployment.
+- [x] Every push to `main` deploys the app to Vercel automatically.
+- [x] (Optional in the brief) Every pull request against `main` gets its own deployment.
 
 ### R3 — Listing
 
@@ -64,7 +64,7 @@ project sets for itself.
 
 ### Q2 — Types
 
-- [ ] TypeScript runs in strict mode and the code has no `any`.
+- [x] TypeScript runs in strict mode and the code has no `any`.
 
 ### Q3 — Tests and CI
 
@@ -90,19 +90,21 @@ offline).
 
 ## Traceability
 
-Filled in as each pull request merges.
+One row per requirement, with the pull requests (or the setup commit) that delivered it
+and the file or test that shows it. The README lists the same pull requests. Tests are
+named as `describe > it` in the `*.test.ts(x)` files.
 
-| Requirement | Status | Evidence |
-| --- | --- | --- |
-| R1 | Done | `package.json`, `tsconfig.json`, `assumptions.md`, public repo `MFSeijo/dev-challenge` |
-| R2 | In progress | Production deployment of `7e94b9f`; PR preview checked on the spec PR |
-| R3 | Done | `app/posts/page.tsx`, `app/posts/posts-view.tsx`, `hooks/use-posts.ts`, `components/post-list.tsx`, `components/post-card.tsx` |
-| R4 | Done | `hooks/use-posts.ts` calls `useSWR`; `app/swr-provider.tsx` sets `revalidateOnReconnect`, `shouldRetryOnError` and `errorRetryInterval`, with no retry cap; `lib/fetcher.ts` fails after 20 s (test "fails, so SWR retries it, when no full answer arrives within 20 seconds") |
-| R5 | Done | `components/user-id-field.tsx`; `hooks/use-posts.ts` builds `?userId=` with `URLSearchParams` |
-| R6 | Done | `hooks/use-debounced-value.ts`, 500 ms in `app/posts/posts-view.tsx`; `app/posts/posts-view.test.tsx` (typing "10" makes one request) |
-| R7 | Done | `onLoadingSlow` and `isSlow` in `hooks/use-posts.ts`; slow message in `components/post-results.tsx`; a hung request fails after 20 s in `lib/fetcher.ts`, so the message cannot stay up |
-| Q1 | Done | `components/post-results.tsx` (loading, error, empty, stale, and the error message), `lib/user-id-filter.ts` |
-| Q2 | In progress | `tsconfig.json` has `strict: true` |
-| Q3 | Done | `*.test.ts(x)` next to `lib/fetcher.ts`, `lib/user-id-filter.ts`, `hooks/`, `components/post-results.tsx`, `app/posts/posts-view.tsx`; `.github/workflows/ci.yml` |
-| Q4 | Done | Labelled input in `components/user-id-field.tsx`; `role="status"` regions always on the page in `components/post-results.tsx` and `components/offline-notice.tsx`; errors use `role="alert"` |
-| Q5 | Done | `hooks/use-online-status.ts`, `components/offline-notice.tsx` |
+| Requirement | Status | Pull request | Evidence |
+| --- | --- | --- | --- |
+| R1 | Done | `7e94b9f` | Next.js 16 and TypeScript in `package.json` and `tsconfig.json`; `assumptions.md` at the root; public repo `MFSeijo/dev-challenge` |
+| R2 | Done | `7e94b9f`, #7 | Vercel was connected to `main` at setup, and #7 records the evidence. Every merge to `main` (#1–#6) has a successful Vercel production deployment in its GitHub commit status, and every pull request has a Vercel preview check. Live at https://dev-challenge-ms2026.vercel.app |
+| R3 | Done | #2 | `app/posts/page.tsx`, `app/posts/posts-view.tsx`, `components/post-list.tsx`, `components/post-card.tsx`; tests `usePosts request key > requests every post when the box is empty` and `PostResults > lists the posts once they load, with nothing in the status line` |
+| R4 | Done | #2, #6 | `useSWR` in `hooks/use-posts.ts`; `revalidateOnReconnect`, `shouldRetryOnError` and `errorRetryInterval` in `app/swr-provider.tsx`, with no retry cap; 20-second timeout in `lib/fetcher.ts`, test `fetcher > fails, so SWR retries it, when no full answer arrives within 20 seconds`. Reconnect and retry are SWR's own behavior, so they were checked by hand on the #2 and #6 previews (offline and back, blocked URL, hung request) rather than in tests |
+| R5 | Done | #3 | `components/user-id-field.tsx`; `?userId=` built with `URLSearchParams` in `hooks/use-posts.ts`, with no filtering in memory; test `usePosts request key > requests /posts?userId=3 when searching user 3` |
+| R6 | Done | #3 | `hooks/use-debounced-value.ts`, used with 500 ms in `app/posts/posts-view.tsx`; tests `useDebouncedValue > …` (3) and `PostsView search > makes one request for user 10 when 1 and 0 are typed 200 ms apart` (added in #6) |
+| R7 | Done | #4, #6 | `onLoadingSlow` and `isSlow` in `hooks/use-posts.ts`; tests `usePosts isSlow > …` (9), `PostResults > replaces the loading text with the slow message while a search is slow`. Since #6 a request with no answer fails after 20 seconds, so the message cannot stay up |
+| Q1 | Done | #2, #3, #6 | `components/post-results.tsx`, `lib/user-id-filter.ts`; tests `PostResults > …` (14), `parseUserIdFilter > …`, `usePosts request key > makes no request for invalid input` |
+| Q2 | Done | #7 | `strict: true` in `tsconfig.json`; `@typescript-eslint/no-explicit-any` and `@typescript-eslint/ban-ts-comment` are errors (from `eslint-config-next/typescript`), `@typescript-eslint/no-non-null-assertion` too (`eslint.config.mjs`), and CI runs lint on every pull request |
+| Q3 | Done | #5, #6 | 53 tests in 7 files next to the code (#6 added the fetcher timeout test and `app/posts/posts-view.test.tsx`); `.github/workflows/ci.yml`, whose first run on #5 passed |
+| Q4 | Done | #3, #4 | Label in `components/user-id-field.tsx`; `role="status"` regions that stay on the page in `components/post-results.tsx` and `components/offline-notice.tsx`; errors use `role="alert"`; test `PostResults > keeps the same status element when its text changes, so screen readers announce it`. Checked in code and tests, not yet with a screen reader |
+| Q5 | Done | #4 | `hooks/use-online-status.ts`, `components/offline-notice.tsx`; tests `useOnlineStatus > …` (3), including hydration while offline |

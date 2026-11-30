@@ -5,7 +5,7 @@ description: Implement one requirement from docs/spec.md as a small pull request
 
 # Implement a requirement
 
-Work on exactly one requirement ID from `docs/spec.md`.
+Work on one requirement ID from `docs/spec.md`, or a few closely linked ones.
 
 1. Read the requirement and its acceptance criteria. Read `CLAUDE.md` and
    `assumptions.md`. If a criterion is ambiguous, stop and ask.
@@ -17,7 +17,8 @@ Work on exactly one requirement ID from `docs/spec.md`.
    `r3-listing`.
 5. Write the code. Keep to the layer rules. Add or update tests for the behavior the
    criteria describe.
-6. Run `npm run lint`, `npm run typecheck` and `npm run build`. Fix what fails.
+6. Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Fix what
+   fails.
 7. Record any new decision in `assumptions.md`.
 8. Tick the criteria that are now met in `docs/spec.md` and update the traceability
    table with the evidence (file or test name).

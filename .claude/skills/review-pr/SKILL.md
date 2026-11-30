@@ -11,7 +11,7 @@ them unless asked.
 ## Steps
 
 1. Run `git diff main...HEAD` and read every changed file in full.
-2. Identify the requirement ID the branch claims to close and read its acceptance
+2. Identify the requirement IDs the branch claims to close and read their acceptance
    criteria in `docs/spec.md`.
 3. Check each point below and collect findings.
 
@@ -37,7 +37,8 @@ them unless asked.
 - New decisions recorded in `assumptions.md`.
 
 **Checks**
-- Run `npm run lint`, `npm run typecheck` and `npm run build` and report the result.
+- Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` and report
+  the result.
 
 ## Output
 
