@@ -95,6 +95,35 @@ challenge.
 - **An offline notice (Q5) is added even though the brief does not ask for it.** The
   users are often on unstable connections, and the notice tells them why nothing loads
   and that the posts will refresh on their own when the connection returns.
+- **The slow notice uses SWR's own timing (`loadingTimeout` is not set).** SWR calls
+  `onLoadingSlow` after 3 seconds, or after 5 seconds when the browser reports a 2G or
+  data-saver connection. The brief asks for a notice when a request takes longer than
+  expected, and what is expected depends on the connection: on 2G the full list takes
+  several seconds even when nothing is wrong. With a fixed 3 seconds the notice would
+  show on almost every load and stop meaning anything. Only Chromium browsers report
+  the connection type (the Network Information API), and SWR reads it once when the
+  page loads, so Safari and Firefox always wait 3 seconds.
+- **The slow notice belongs to one search.** It replaces the loading text in the same
+  status line and only counts while the search SWR reported as slow is still the
+  current one and still loading. It goes away when that request succeeds or fails,
+  and as soon as the search changes. After an error it is cleared, so a retry waits
+  for its own timeout before showing it again. Errors take its place, because the
+  error notice already tells the user what happened.
+- **Known edge, accepted: going back to a search that is still slow may not show the
+  notice.** SWR reuses the request that is already in flight and does not start a new
+  timer. The notice can be missing in that case, but it can never get stuck.
+- **The offline notice trusts the browser's `online` and `offline` events.**
+  `navigator.onLine` being false is reliable. Being true does not prove there is
+  internet (a Wi-Fi network with no way out, for example). In that case the requests
+  fail and the error notice with Try again shows instead. SWR listens to the same
+  events to refresh on reconnect, so the notice and the refresh always agree.
+- **The page is first rendered as online.** The server cannot know the browser's
+  connection. React uses the server's value while hydrating, so the HTML matches, then
+  reads the real value right after. Rendering `navigator.onLine` directly would make the
+  server and browser HTML differ and cause a hydration error.
+- **The offline notice lives on `/posts`, not in the layout.** It talks about the posts,
+  and `/posts` is the only page. Moving it to the layout would be an abstraction for
+  pages that do not exist.
 
 ## Deployment
 

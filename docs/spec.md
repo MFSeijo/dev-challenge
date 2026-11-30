@@ -46,9 +46,9 @@ project sets for itself.
 
 ### R7 — Slow connection notice (optional in the brief)
 
-- [ ] Uses the mechanism SWR provides for slow requests.
-- [ ] A message tells the user the request is taking longer than expected.
-- [ ] The message is removed once the listing or search request finishes.
+- [x] Uses the mechanism SWR provides for slow requests.
+- [x] A message tells the user the request is taking longer than expected.
+- [x] The message is removed once the listing or search request finishes.
 
 ## Quality bars set by this project
 
@@ -69,13 +69,13 @@ project sets for itself.
 
 ### Q4 — Accessibility basics
 
-- [ ] The input has a label, and notices are announced to screen readers.
+- [x] The input has a label, and notices are announced to screen readers.
 
 ### Q5 — Offline notice
 
-- [ ] When the browser loses its connection, a notice says the app is offline and that
+- [x] When the browser loses its connection, a notice says the app is offline and that
       the posts will refresh when the connection comes back.
-- [ ] The notice disappears when the connection comes back.
+- [x] The notice disappears when the connection comes back.
 
 ## Out of scope
 
@@ -96,9 +96,9 @@ Filled in as each pull request merges.
 | R4 | Done | `hooks/use-posts.ts` calls `useSWR`; `app/swr-provider.tsx` sets `revalidateOnReconnect`, `shouldRetryOnError`, `errorRetryCount` and `errorRetryInterval` |
 | R5 | Done | `components/user-id-field.tsx`; `hooks/use-posts.ts` builds `?userId=` with `URLSearchParams` |
 | R6 | Done | `hooks/use-debounced-value.ts`, 500 ms in `app/posts/posts-view.tsx` |
-| R7 | Pending | |
+| R7 | Done | `onLoadingSlow` and `isSlow` in `hooks/use-posts.ts`; slow message in `components/post-results.tsx` |
 | Q1 | Done | `components/post-results.tsx` (loading, error, empty, stale), `lib/user-id-filter.ts` |
 | Q2 | In progress | `tsconfig.json` has `strict: true` |
 | Q3 | Pending | |
-| Q4 | In progress | Labelled input in `components/user-id-field.tsx`; one `role="status"` region always on the page in `components/post-results.tsx`; errors use `role="alert"`. R7 and Q5 notices pending |
-| Q5 | Pending | |
+| Q4 | Done | Labelled input in `components/user-id-field.tsx`; `role="status"` regions always on the page in `components/post-results.tsx` and `components/offline-notice.tsx`; errors use `role="alert"` |
+| Q5 | Done | `hooks/use-online-status.ts`, `components/offline-notice.tsx` |
