@@ -32,6 +32,8 @@ project sets for itself.
 - [x] A request is re-executed automatically when the connection comes back after
       being lost.
 - [x] A request is re-executed automatically after an error.
+- [x] A request with no answer within 20 seconds counts as an error, so it is retried
+      too.
 
 ### R5 — Search by user
 
@@ -56,6 +58,8 @@ project sets for itself.
 
 - [x] Loading, error, empty result and stale-while-refreshing are all handled.
 - [x] The error state has a Try again button that sends the request again.
+- [x] The error message says the page keeps trying on its own and that Try again
+      retries now.
 - [x] Input that is not a positive whole number shows a message and makes no request.
 
 ### Q2 — Types
@@ -93,12 +97,12 @@ Filled in as each pull request merges.
 | R1 | Done | `package.json`, `tsconfig.json`, `assumptions.md`, public repo `MFSeijo/dev-challenge` |
 | R2 | In progress | Production deployment of `7e94b9f`; PR preview checked on the spec PR |
 | R3 | Done | `app/posts/page.tsx`, `app/posts/posts-view.tsx`, `hooks/use-posts.ts`, `components/post-list.tsx`, `components/post-card.tsx` |
-| R4 | Done | `hooks/use-posts.ts` calls `useSWR`; `app/swr-provider.tsx` sets `revalidateOnReconnect`, `shouldRetryOnError`, `errorRetryCount` and `errorRetryInterval` |
+| R4 | Done | `hooks/use-posts.ts` calls `useSWR`; `app/swr-provider.tsx` sets `revalidateOnReconnect`, `shouldRetryOnError` and `errorRetryInterval`, with no retry cap; `lib/fetcher.ts` fails after 20 s (test "fails, so SWR retries it, when no full answer arrives within 20 seconds") |
 | R5 | Done | `components/user-id-field.tsx`; `hooks/use-posts.ts` builds `?userId=` with `URLSearchParams` |
-| R6 | Done | `hooks/use-debounced-value.ts`, 500 ms in `app/posts/posts-view.tsx` |
-| R7 | Done | `onLoadingSlow` and `isSlow` in `hooks/use-posts.ts`; slow message in `components/post-results.tsx` |
-| Q1 | Done | `components/post-results.tsx` (loading, error, empty, stale), `lib/user-id-filter.ts` |
+| R6 | Done | `hooks/use-debounced-value.ts`, 500 ms in `app/posts/posts-view.tsx`; `app/posts/posts-view.test.tsx` (typing "10" makes one request) |
+| R7 | Done | `onLoadingSlow` and `isSlow` in `hooks/use-posts.ts`; slow message in `components/post-results.tsx`; a hung request fails after 20 s in `lib/fetcher.ts`, so the message cannot stay up |
+| Q1 | Done | `components/post-results.tsx` (loading, error, empty, stale, and the error message), `lib/user-id-filter.ts` |
 | Q2 | In progress | `tsconfig.json` has `strict: true` |
-| Q3 | Done | `*.test.ts(x)` next to `lib/fetcher.ts`, `lib/user-id-filter.ts`, `hooks/`, `components/post-results.tsx`; `.github/workflows/ci.yml` |
+| Q3 | Done | `*.test.ts(x)` next to `lib/fetcher.ts`, `lib/user-id-filter.ts`, `hooks/`, `components/post-results.tsx`, `app/posts/posts-view.tsx`; `.github/workflows/ci.yml` |
 | Q4 | Done | Labelled input in `components/user-id-field.tsx`; `role="status"` regions always on the page in `components/post-results.tsx` and `components/offline-notice.tsx`; errors use `role="alert"` |
 | Q5 | Done | `hooks/use-online-status.ts`, `components/offline-notice.tsx` |

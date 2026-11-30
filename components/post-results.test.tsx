@@ -26,6 +26,7 @@ function props(overrides: Partial<Props>): Props {
 
 const user12: Props["filter"] = { kind: "user", userId: "12" };
 const failure = new Error("Request failed with status 500");
+const KEEPS_TRYING = "The page keeps trying on its own, or you can try again now.";
 
 function status() {
   return screen.getByRole("status").textContent;
@@ -33,7 +34,7 @@ function status() {
 
 function listIsDimmed() {
   const wrapper = screen.getByRole("list").parentElement;
-  return wrapper?.classList.contains("opacity-50") === true;
+  return wrapper?.classList.contains("opacity-75") === true;
 }
 
 describe("PostResults", () => {
@@ -44,11 +45,11 @@ describe("PostResults", () => {
     expect(screen.queryByRole("list")).toBeNull();
   });
 
-  it("shows an error with Try again when the first load fails", () => {
+  it("says the page keeps trying, and offers Try again, when the first load fails", () => {
     render(<PostResults {...props({ error: failure })} />);
 
     expect(screen.getByRole("alert").textContent).toBe(
-      "Could not load the posts. Check your connection and try again.",
+      `Could not load the posts. ${KEEPS_TRYING}`,
     );
     expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
     expect(status()).toBe("");
@@ -78,7 +79,7 @@ describe("PostResults", () => {
     expect(listIsDimmed()).toBe(true);
   });
 
-  it("keeps the previous list dimmed, with an error, when loading fails", () => {
+  it("keeps the previous list dimmed, with an error naming the user, when a search fails", () => {
     render(
       <PostResults
         {...props({ filter: user12, posts: previousPosts, error: failure })}
@@ -86,7 +87,7 @@ describe("PostResults", () => {
     );
 
     expect(screen.getByRole("alert").textContent).toBe(
-      "Could not load the latest posts. Showing the last ones that loaded.",
+      `Could not load the posts by user 12. Showing the last posts that loaded. ${KEEPS_TRYING}`,
     );
     expect(listIsDimmed()).toBe(true);
   });
@@ -104,7 +105,7 @@ describe("PostResults", () => {
     );
 
     expect(screen.getByRole("alert").textContent).toBe(
-      "Could not load the posts. Check your connection and try again.",
+      `Could not load the posts by user 12. ${KEEPS_TRYING}`,
     );
     expect(status()).toBe("");
   });
